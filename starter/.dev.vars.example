@@ -1,0 +1,5 @@
+# Local development secrets for `wrangler dev`.
+# Copy this file to `.dev.vars` (gitignored) and replace with your own values.
+DIARY_API_KEY=replace-with-a-long-random-secret
+OWNER_EMAILS=you@example.com
+VIEWER_EMAILS=

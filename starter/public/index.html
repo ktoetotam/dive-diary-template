@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dive Diary</title>
+<meta name="description" content="A personal dive logbook: a map of sites dived, every dive, and the species seen.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7c.6.5 1.2 1 2.5 1C7 8 7 6 9.5 6c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 17c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>
+      <span>Dive Diary</span>
+    </a>
+    <nav class="mainnav" aria-label="Sections">
+      <a href="/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Overview</span></a>
+      <a href="/dives" data-nav="dives"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Dives</span></a>
+      <a href="/species" data-nav="species"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.500-1.24 1.500-1.24 5-.23 6.500C5.58 18.030 7 16 7 13.330"/></svg><span>Species</span></a>
+      <a href="/sites" data-nav="sites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Sites</span></a>
+      <a href="/totals" data-nav="totals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-6"/></svg><span>Stats</span></a>
+    </nav>
+    <details id="account" class="account" hidden>
+      <summary aria-label="Account"></summary>
+      <div class="account-menu"><p class="account-mail"></p><button type="button" id="signout">Sign out</button></div>
+    </details>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"><p class="loading">Loading…</p></main>
+
+<footer class="footer">
+  <p class="member">Entries are written by talking to an agent, not by filling in forms. <a href="/agent">How it works</a></p>
+</footer>
+
+<div id="sp-card" class="sp-card" role="tooltip" hidden></div>
+
+<dialog id="lightbox" class="lightbox" aria-label="Photo">
+  <figure>
+    <div class="lb-stage"></div>
+    <figcaption></figcaption>
+  </figure>
+  <div class="lb-tools">
+    <button type="button" data-lb="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="lb-count" aria-live="polite"></span>
+    <button type="button" data-lb="next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <a data-lb="download" href="#" download aria-label="Download original" title="Download original"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
+    <button type="button" data-lb="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</dialog>
+
+<dialog id="sharebox" class="sharebox" aria-labelledby="share-h">
+  <h2 id="share-h">Share this page</h2>
+  <p>Anyone with this link can see this page and download its photos and videos, without signing in. The rest of your diary stays private.</p>
+  <div class="share-row"><label class="vh" for="share-url">Link</label><input id="share-url" type="text" readonly placeholder="Making the link…"><button type="button" class="btn" id="share-copy">Copy link</button></div>
+  <p class="share-msg" role="status"></p>
+  <div class="share-actions"><button type="button" class="btn is-ghost" id="share-send">Send…</button><button type="button" class="btn is-ghost is-stop" id="share-stop">Stop sharing</button><button type="button" class="btn is-ghost" data-close>Done</button></div>
+</dialog>
+
+<noscript><p class="loading">This diary needs JavaScript to draw its map.</p></noscript>
+
+<script src="/vendor/d3-array.min.js"></script>
+<script src="/vendor/d3-geo.min.js"></script>
+<script src="/vendor/topojson-client.min.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

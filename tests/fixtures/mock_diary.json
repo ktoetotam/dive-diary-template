@@ -1,0 +1,39 @@
+{
+  "sites": [
+    {
+      "name": "Blue Coral Wall",
+      "country": "Mockland",
+      "region": "North Atoll",
+      "lat": 12.345,
+      "lng": 67.89,
+      "coords_approx": false
+    }
+  ],
+  "buddies": ["Alex Example", "Sam Diver"],
+  "dives": [
+    {
+      "ref": "41",
+      "date": "2026-01-10",
+      "site": "Blue Coral Wall",
+      "max_depth_m": 18.5,
+      "duration_min": 48,
+      "buddy": "Alex Example",
+      "notes": "Calm drift along Blue Coral Wall. Spotted a hawksbill turtle near the overhang.",
+      "species_seen": [{"common": "hawksbill turtle"}],
+      "shared": false,
+      "media": []
+    },
+    {
+      "ref": "42",
+      "date": "2026-01-11",
+      "site": "Blue Coral Wall",
+      "max_depth_m": 21.0,
+      "duration_min": 52,
+      "buddy": "Sam Diver",
+      "notes": "Second dive on the wall with great visibility.",
+      "species_seen": [{"common": "blue-spotted ribbontail ray"}],
+      "shared": false,
+      "media": []
+    }
+  ]
+}
