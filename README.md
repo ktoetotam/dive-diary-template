@@ -4,6 +4,85 @@ A standalone, portable Agent Skill for logging, updating, and verifying dives in
 
 By Maria Sukhareva, [AI Realist](https://airealist.org) · [Newsletter on Substack](https://msukhareva.substack.com) · [LinkedIn](https://www.linkedin.com/in/msukhareva)
 
+## Installation Prompts
+
+Copy a prompt, paste it into your coding agent, and let it do the work. You need `git`; setting up a diary also needs Node.js with `npm`.
+
+### 1. Install the skill
+
+**Claude Code**
+
+```text
+Install the dive-diary skill from https://github.com/ktoetotam/dive-diary-template.
+Clone it to ~/dive-diary-template (if it is already there, run git pull instead).
+Read skills/dive-diary/SKILL.md and scripts/install.sh, then tell me briefly what they do.
+Run ./scripts/install.sh --dry-run --target claude-code and show me the result.
+If I agree, run it again without --dry-run. Do not overwrite an existing dive-diary skill without asking me.
+Then check that the skill is in place and tell me whether I need to restart.
+```
+
+**Codex**
+
+```text
+Install the dive-diary skill from https://github.com/ktoetotam/dive-diary-template.
+Clone it to ~/dive-diary-template (if it is already there, run git pull instead).
+Read skills/dive-diary/SKILL.md and scripts/install.sh, then tell me briefly what they do.
+Run ./scripts/install.sh --dry-run --target codex and show me the result.
+If I agree, run it again without --dry-run. Do not overwrite an existing dive-diary skill without asking me.
+Then check that the skill is in place and tell me whether I need to restart.
+```
+
+**OpenClaw**
+
+```text
+Install the dive-diary skill from https://github.com/ktoetotam/dive-diary-template.
+Clone it to ~/dive-diary-template (if it is already there, run git pull instead).
+Read skills/dive-diary/SKILL.md and scripts/install.sh, then tell me briefly what they do.
+Run ./scripts/install.sh --dry-run --target openclaw and show me the result.
+If I agree, run it again without --dry-run. Do not overwrite an existing dive-diary skill without asking me.
+Then check that the skill is in place and tell me whether I need to restart.
+```
+
+**Antigravity / Gemini**
+
+```text
+Install the dive-diary skill from https://github.com/ktoetotam/dive-diary-template.
+Clone it to ~/dive-diary-template (if it is already there, run git pull instead).
+Read skills/dive-diary/SKILL.md and scripts/install.sh, then tell me briefly what they do.
+Run ./scripts/install.sh --dry-run --target antigravity and show me the result.
+If I agree, run it again without --dry-run. Do not overwrite an existing dive-diary skill without asking me.
+Then check that the skill is in place and tell me whether I need to restart.
+```
+
+### 2. Set up your own diary
+
+Start on your own computer. No cloud account is needed:
+
+```text
+Use the dive-diary skill to set up a new, private dive diary for me on this computer.
+Follow docs/setup.md in ~/dive-diary-template and copy the starter to ~/my-dive-diary.
+Generate a fresh key, never show it in the chat, and ask me for the email address to use as the owner.
+Keep the diary private and blank. Do not create anything in the cloud.
+Start it, run the checks from the setup guide, connect yourself to it, and give me the address to open.
+```
+
+To open it from anywhere, put it on your own Cloudflare account:
+
+```text
+Use the dive-diary skill to deploy my diary in ~/my-dive-diary to my own Cloudflare account.
+Follow docs/setup.md in ~/dive-diary-template. First show me which Cloudflare account is signed in and what you will create, and wait for my approval.
+Keep the diary private, never show the key in the chat, and run the privacy checks at the end.
+```
+
+### 3. Log your first dive
+
+Attach photos of your dive computer or logbook page if you have them:
+
+```text
+Log today's dive in my dive diary: <site>, <maximum depth>, <dive time>, <water temperature>, <visibility>.
+I saw <animals>. Leave out anything you do not know, and ask me instead of guessing.
+```
+
 ## Structure
 
 - [skills/dive-diary/SKILL.md](skills/dive-diary/SKILL.md) — Single canonical portable skill definition (covers both setting up a fresh diary and logging/updating dives).
@@ -22,7 +101,7 @@ Set these in your local environment or harness MCP config—never commit them:
   - `DIVE_DIARY_URL`: Base URL of your private dive diary.
   - `DIVE_DIARY_TOKEN` (or `DIVE_DIARY_KEY_FILE`): Bearer token for write endpoints.
 
-## Quick Start
+## Manual Installation
 
 Preview installation without changing any files:
 
