@@ -9,6 +9,38 @@ This guide walks a new owner through creating their own **private, blank, separa
 
 ---
 
+## Before You Start: Two Storage Places
+
+A diary with video uses two separate places, and you need your own account for each:
+
+| What | Where it is kept |
+|---|---|
+| **Full, original videos** | Your own file storage, such as Google Drive, Dropbox, OneDrive, or any service that gives each file an `https` link. The diary never stores these. |
+| **Short cut-out clips, photos, and the diary itself** | Your own Cloudflare account (R2 and D1). Videos over 25 MB are refused. |
+
+Each clip in the diary shows its minute and links to the full video.
+
+- **Missing one or both?** Ask your agent to help you set them up; the prompts in the [README](../README.md#installation-prompts) do this.
+- **No video, or not yet?** You only need Cloudflare. You can add video storage later.
+- **Just trying it out?** Sections 1 and 2 run on your own computer without any account.
+
+### For the agent: check the official documentation first
+
+Installing a skill, connecting a storage service, and adding an MCP server work differently in every harness, and sign-up pages, commands, limits, and prices change. So this guide sets out **what the diary needs**, not one fixed way to get there:
+
+1. See which connectors, MCP servers, plugins, and command-line tools you already have.
+2. Read the current official documentation of your harness, of Cloudflare, and of the owner's video storage. If it differs from a command below, follow the official documentation.
+3. Pick the simplest supported way, tell the owner why, and link the page you used.
+4. Guide the owner through sign-up, sign-in, and approvals one step at a time, and check each one. Tell them about current free limits, prices, and payment methods before they sign up.
+
+### What the video storage must provide
+
+- Enough space for the **original files**. Do not compress or convert them: a clip is linked only when the online file has exactly the same size in bytes as the file it was cut from.
+- For each file, its name, size in bytes, and an `https` link. Read access is enough for the agent.
+- Sharing settings that you choose yourself. They decide who can open a full video, whatever the diary's own privacy setting is.
+
+---
+
 ## 1. Copy the Starter to Your Own Directory
 
 Copy `starter/` into a new working directory outside iCloud-synced folders (such as `~/Documents` or `~/Desktop`, where `wrangler` and `git` can stall):
@@ -57,9 +89,11 @@ The diary will run at `http://localhost:8790`.
 
 There are three separate authorization layers: **Cloudflare account login** (for deployment), **Browser sign-in** (Google OAuth or optional one-time bootstrap link), and **Agent access** (`DIARY_API_KEY` for MCP and REST).
 
-### A. Separate Cloudflare Deployment Login (Optional Cloud Deploy)
+### A. Your Own Cloudflare Account: the Diary and Short Clips
 
 > **Approval gate**: Agents must ask for explicit owner approval before creating Cloudflare resources or running `wrangler deploy`.
+
+No account yet? Create one first, with your agent's help. The commands below worked when this guide was written; check them against the current Cloudflare documentation for Wrangler, D1, and R2.
 
 1. Log in to **your own** Cloudflare account (never reuse another person's Wrangler session):
    ```bash
@@ -90,7 +124,7 @@ There are three separate authorization layers: **Cloudflare account login** (for
    ```bash
    npx wrangler secret put DIARY_API_KEY < .dive-diary-key
    ```
-3. **Connect MCP (preferred)** using your diary host and key file:
+3. **Connect MCP (preferred)**. Look up in your harness's official documentation how to add a remote HTTP MCP server with a header. It needs the address `${DIVE_DIARY_URL}/mcp` and the header `Authorization: Bearer <key>`, read from the key file. In Claude Code, for example:
    ```bash
    claude mcp add --transport http dive-diary "${DIVE_DIARY_URL}/mcp" \
      --header "Authorization: Bearer $(cat /path/to/my-dive-diary/.dive-diary-key)"

@@ -103,6 +103,12 @@ class TestSkillDefinition(unittest.TestCase):
         for phrase in required_phrases:
             self.assertIn(phrase, text, f"Missing required invariant: {phrase}")
 
+    def test_setup_explains_both_storage_places_and_defers_to_official_docs(self):
+        for name in ("README.md", "docs/setup.md", "skills/dive-diary/SKILL.md"):
+            text = (REPO_ROOT / name).read_text(encoding="utf-8").lower()
+            for phrase in ("full, original videos", "short cut-out clips", "cloudflare", "official documentation", "google drive"):
+                self.assertIn(phrase, text, f"{phrase!r} missing in {name}")
+
     def test_repo_hygiene_no_secrets_or_personal_data(self):
         forbidden_patterns = [
             r"/Users/[A-Za-z0-9._-]+",

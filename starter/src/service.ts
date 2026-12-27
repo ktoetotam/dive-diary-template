@@ -453,7 +453,19 @@ export function publicMedia(m: Row) {
     species: m.species_slug ? { slug: m.species_slug, common: m.species_common } : undefined,
     dive_ref: m.dive_ref, sort: m.sort, size: m.size,
     download: m.r2_key ? `/media/${m.r2_key}?download=1` : null,
+    ...{ source_url: null, source_start: null, source_end: null, ...sourceOf(json(m.extra, {})) },
   };
+}
+
+/** Where a clip was cut from: the full video's link, and the clip's start and end in it (seconds). */
+function sourceOf(v: Row): Row {
+  const out: Row = {};
+  if (v.source_url !== undefined) {
+    if (v.source_url && !/^https:\/\/[^\s]+$/i.test(String(v.source_url))) throw new HttpError(400, "source_url must be an https link");
+    out.source_url = v.source_url || null;
+  }
+  for (const k of ["source_start", "source_end"]) if (v[k] !== undefined) out[k] = num(v[k]);
+  return out;
 }
 
 export async function listDives(env: Env, f: { site?: string; species?: string; year?: string; q?: string; limit?: number } = {}) {
@@ -542,22 +554,33 @@ export async function overview(env: Env) {
 
 // ---------------------------------------------------------------- media
 
+/** R2 holds photos and short clips only; full-length videos stay where they are and are linked with source_url. */
+export const MAX_VIDEO_BYTES = 25_000_000;
+
+async function rejectLargeVideo(env: Env, key: string, contentType: string, size = 0) {
+  if (!contentType.startsWith("video/") || size <= MAX_VIDEO_BYTES) return;
+  await env.MEDIA.delete(key);
+  throw new HttpError(413, "video larger than 25 MB; upload a short clip and link the full video with source_url");
+}
+
 export async function storeMedia(env: Env, diveRef: string, body: ReadableStream | ArrayBuffer, meta: Row) {
   const dive = await env.DB.prepare("SELECT id, ref FROM dives WHERE ref=?").bind(String(diveRef)).first<Row>();
   if (!dive) throw new HttpError(404, `no dive ${diveRef}`);
   const filename = slugify(String(meta.filename || "file").replace(/\.[^.]+$/, "")) + (String(meta.filename || "").match(/\.[a-z0-9]+$/i)?.[0]?.toLowerCase() || "");
   const key = `dives/${dive.ref}/${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}-${filename}`;
   const contentType = meta.content_type || "application/octet-stream";
+  const source = sourceOf(meta);
   const obj = await env.MEDIA.put(key, body, { httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" } });
+  await rejectLargeVideo(env, key, meta.kind === "video" || /\.(mp4|mov|m4v|avi|mkv|mts|insv|webm)$/i.test(filename) ? "video/" : contentType, obj?.size);
   const kind = meta.kind || (contentType.startsWith("video/") ? "video" : contentType.startsWith("image/") ? "image" : "file");
   let speciesId: number | null = null;
   if (meta.species) speciesId = (await resolveSpecies(env, meta.species, { create: true }))?.id ?? null;
   const sortRow = await env.DB.prepare("SELECT COALESCE(MAX(sort),0)+1 AS s FROM media WHERE dive_id=?").bind(dive.id).first<Row>();
   const res = await env.DB.prepare(
-    `INSERT INTO media (dive_id, species_id, kind, role, r2_key, content_type, size, width, height, caption, taken_at, sort, filename)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+    `INSERT INTO media (dive_id, species_id, kind, role, r2_key, content_type, size, width, height, caption, taken_at, sort, filename, extra)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
   ).bind(dive.id, speciesId, kind, meta.role || "photo", key, contentType, obj?.size ?? null, num(meta.width), num(meta.height),
-    meta.caption ?? null, meta.taken_at ?? null, sortRow?.s ?? 1, meta.filename ? String(meta.filename) : null).run();
+    meta.caption ?? null, meta.taken_at ?? null, sortRow?.s ?? 1, meta.filename ? String(meta.filename) : null, JSON.stringify(source)).run();
   if (speciesId) await env.DB.prepare("INSERT OR IGNORE INTO sightings (dive_id, species_id, source) VALUES (?,?, 'explicit')").bind(dive.id, speciesId).run();
   return getMedia(env, res.meta.last_row_id as number);
 }
@@ -578,7 +601,8 @@ export async function setVariant(env: Env, id: number, which: "thumb" | "display
   const col = which === "thumb" ? "thumb_key" : "display_key";
   const ext = ({ "image/webp": "webp", "image/png": "png", "video/mp4": "mp4" } as Record<string, string>)[contentType] || "jpg";
   const key = `${(m.r2_key || `external/${id}`).replace(/(\.[a-z0-9]+)?$/i, "")}-${which}.${ext}`;
-  await env.MEDIA.put(key, body, { httpMetadata: { contentType: contentType || "image/jpeg" } });
+  const obj = await env.MEDIA.put(key, body, { httpMetadata: { contentType: contentType || "image/jpeg" } });
+  await rejectLargeVideo(env, key, contentType, obj?.size);
   if (m[col] && m[col] !== key) await env.MEDIA.delete(m[col]);
   await env.DB.prepare(`UPDATE media SET ${col}=? WHERE id=?`).bind(key, id).run();
   return getMedia(env, id);
@@ -605,9 +629,10 @@ export async function updateMedia(env: Env, id: number, patch: Row) {
     if (!d) throw new HttpError(404, `no dive ${patch.dive_ref}`);
     diveId = d.id;
   }
-  await env.DB.prepare("UPDATE media SET caption=?, role=?, sort=?, taken_at=?, species_id=?, dive_id=? WHERE id=?").bind(
+  await env.DB.prepare("UPDATE media SET caption=?, role=?, sort=?, taken_at=?, species_id=?, dive_id=?, extra=? WHERE id=?").bind(
     patch.caption !== undefined ? patch.caption : m.caption, patch.role ?? m.role,
-    patch.cover ? -1 : patch.sort ?? m.sort, patch.taken_at ?? m.taken_at, speciesId, diveId, id
+    patch.cover ? -1 : patch.sort ?? m.sort, patch.taken_at ?? m.taken_at, speciesId, diveId,
+    JSON.stringify({ ...json(m.extra, {}), ...sourceOf(patch) }), id
   ).run();
   if (speciesId && diveId) await env.DB.prepare("INSERT OR IGNORE INTO sightings (dive_id, species_id, source) VALUES (?,?, 'explicit')").bind(diveId, speciesId).run();
   return getMedia(env, id);
@@ -662,7 +687,8 @@ export async function sharedDive(env: Env, token: string) {
   if (!row) throw new HttpError(404, "this link is not active");
   const { prev, next, updated_at, ...dive } = (await getDive(env, row.ref)) as Row;
   const tag = (u: string | null) => (u?.startsWith("/media/") ? `${u}${u.includes("?") ? "&" : "?"}s=${encodeURIComponent(token)}` : u);
-  dive.media = dive.media.map((m: Row) => ({ ...m, url: tag(m.url), thumb: tag(m.thumb), download: tag(m.download) }));
+  // The full video sits outside the diary with its own sharing settings, so a share link does not reveal it.
+  dive.media = dive.media.map((m: Row) => ({ ...m, source_url: null, url: tag(m.url), thumb: tag(m.thumb), download: tag(m.download) }));
   const { results } = await env.DB.prepare(
     "SELECT sp.* FROM sightings si JOIN species sp ON sp.id=si.species_id WHERE si.dive_id=? ORDER BY sp.common"
   ).bind(row.id).all<Row>();

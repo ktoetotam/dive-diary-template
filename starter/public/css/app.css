@@ -237,6 +237,8 @@ a.stat .stat-note { color: var(--primary-strong); }
 .shot-btn:hover img { transform: scale(1.03); }
 .shot video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--ink); }
 .shot figcaption { font-size: .86rem; line-height: 1.4; color: var(--muted); padding-top: .4rem; }
+.clip-src { display: block; }
+.clip-src a { text-decoration: underline; }
 .shot figcaption b { color: var(--ink-2); font-weight: 600; }
 .shot.is-file { padding: .8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 

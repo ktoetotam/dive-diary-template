@@ -19,6 +19,7 @@ function metaFromQuery(url: URL, req: Request) {
     filename: q.filename || req.headers.get("X-Filename") || "file",
     caption: q.caption, role: q.role, species: q.species, kind: q.kind,
     width: q.width, height: q.height, taken_at: q.taken_at,
+    source_url: q.source_url, source_start: q.source_start, source_end: q.source_end,
     content_type: req.headers.get("Content-Type")?.split(";")[0] || undefined,
   };
 }
@@ -243,10 +244,10 @@ function schemaDoc(origin: string) {
       "DELETE /api/dives/:ref": "delete",
       "POST|DELETE /api/dives/:ref/share": "make or switch off the public link to this one dive",
       "GET /api/shared/:token": "the shared dive (no sign-in)",
-      "PUT /api/dives/:ref/media?filename=&caption=&role=&species=&width=&height=": "raw file body (Content-Type header)",
+      "PUT /api/dives/:ref/media?filename=&caption=&role=&species=&width=&height=&source_url=&source_start=&source_end=": "raw file body (Content-Type header); videos up to 25 MB, with the full video linked by source_url and its seconds in source_start/source_end",
       "PUT /api/media/:id/thumb": "raw small image body, for tiles",
       "PUT /api/media/:id/display": "raw page-size image or MP4 body; the original stays the download",
-      "PATCH /api/media/:id": "{caption, role, species, cover, sort, dive_ref}",
+      "PATCH /api/media/:id": "{caption, role, species, cover, sort, dive_ref, source_url, source_start, source_end}",
       "DELETE /api/media/:id": "",
       "GET|POST /api/sites, GET|PATCH /api/sites/:slug": "",
       "GET|POST /api/species, GET|PATCH /api/species/:slug": "",

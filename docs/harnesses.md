@@ -2,6 +2,8 @@
 
 The canonical skill lives at `skills/dive-diary/SKILL.md`. Each harness discovers Agent Skills from its own directory.
 
+> **Agents:** these paths were checked when this file was written. Look up the current official documentation of your own harness first, and follow it if it differs.
+
 ## Coverage Status (Validated vs. Documented-Only)
 
 | Harness | Discovery Path (User Scope) | Workspace Scope | Status | Notes |

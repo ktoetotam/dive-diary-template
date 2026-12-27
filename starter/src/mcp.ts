@@ -14,6 +14,7 @@ After a dive the owner dictates what happened and may share photos (dive-compute
    Name the site with coordinates if you know them (mark coords_approx true when estimated). Write 'notes' in the owner's voice, first person, past tense, preserving their wording; every species named in notes is auto-linked.
    Also pass species_seen with every animal mentioned, using common names; include scientific names for anything unusual.
 4. Upload photos/videos: call create_upload_url per file and PUT the file there with curl, or attach_media_url for files already online. Tag fish photos with 'species'. Use role 'dive-computer', 'card', 'boat' for documents (they are kept but not shown as the cover) and 'logbook' for handwritten logbook pages (shown as the original entry).
+   Never upload full-length videos: cut short clips of the animals and people, and link the full video with source_url, source_start and source_end.
 5. Read the result back to the owner briefly and fix anything they correct with update_dive.
 Sample dives (ref 'sample-N') are illustrations; call clear_samples once the first real dive is logged if the owner agrees.`;
 
@@ -53,9 +54,9 @@ const TOOLS = [
   { name: "list_sites", description: "All sites with dive counts.", inputSchema: loose({}) },
   { name: "upsert_species", description: "Add or fix a species (common, scientific, aliases[], family, group, description). Use to correct identifications or add local names.", inputSchema: loose({ common: { type: "string" }, scientific: { type: "string" }, aliases: { type: "array", items: { type: "string" } }, slug: { type: "string" } }, ["common"]) },
   { name: "search_species", description: "Find species in the catalog by any name.", inputSchema: loose({ q: { type: "string" } }, ["q"]) },
-  { name: "create_upload_url", description: "Get a one-hour URL to upload one photo/video for a dive with: curl -T <file> -H 'Content-Type: <mime>' '<url>'. Optional caption, role (photo|dive-computer|card|boat|scenery), species.", inputSchema: loose({ dive_ref: { type: "string" }, filename: { type: "string" }, caption: { type: "string" }, role: { type: "string" }, species: { type: "string" } }, ["dive_ref", "filename"]) },
+  { name: "create_upload_url", description: "Get a one-hour URL to upload one photo/video for a dive with: curl -T <file> -H 'Content-Type: <mime>' '<url>'. Optional caption, role (photo|dive-computer|card|boat|scenery), species. Videos must be short clips (max 25 MB): put the full video's https link in source_url and the clip's position in it, in seconds, in source_start and source_end.", inputSchema: loose({ dive_ref: { type: "string" }, filename: { type: "string" }, caption: { type: "string" }, role: { type: "string" }, species: { type: "string" }, source_url: { type: "string" }, source_start: { type: "number" }, source_end: { type: "number" } }, ["dive_ref", "filename"]) },
   { name: "attach_media_url", description: "Copy a photo/video from a public URL into the dive.", inputSchema: loose({ dive_ref: { type: "string" }, url: { type: "string" }, caption: { type: "string" }, role: { type: "string" }, species: { type: "string" } }, ["dive_ref", "url"]) },
-  { name: "update_media", description: "Edit a media item: caption, role, species, cover:true, sort, dive_ref (move).", inputSchema: loose({ id: { type: "integer" } }, ["id"]) },
+  { name: "update_media", description: "Edit a media item: caption, role, species, cover:true, sort, dive_ref (move), source_url/source_start/source_end (full video link and the clip's seconds in it).", inputSchema: loose({ id: { type: "integer" } }, ["id"]) },
   { name: "delete_media", description: "Delete one media item.", inputSchema: loose({ id: { type: "integer" } }, ["id"]) },
   { name: "share_dive", description: "Make a public link to one dive and return it. Anyone with the link sees that dive and can download its photos; the rest of the diary stays private. Only when the owner asks.", inputSchema: loose({ ref: { type: "string" } }, ["ref"]) },
   { name: "unshare_dive", description: "Switch off a dive's public link.", inputSchema: loose({ ref: { type: "string" } }, ["ref"]) },
@@ -92,9 +93,10 @@ async function callTool(env: Env, req: Request, name: string, a: any) {
     }
     case "create_upload_url": {
       await svc.getDive(env, String(a.dive_ref));
-      const token = await makeUploadToken(env, { dive_ref: String(a.dive_ref), filename: a.filename, caption: a.caption, role: a.role, species: a.species });
+      const token = await makeUploadToken(env, { dive_ref: String(a.dive_ref), filename: a.filename, caption: a.caption, role: a.role, species: a.species,
+        source_url: a.source_url, source_start: a.source_start, source_end: a.source_end });
       const url = `${new URL(req.url).origin}/upload/${token}`;
-      return { url, expires_in_sec: 3600, how: `curl -sS -T "<path/to/${a.filename || "file"}>" -H "Content-Type: <mime type>" "${url}"`, limit: "95 MB per file" };
+      return { url, expires_in_sec: 3600, how: `curl -sS -T "<path/to/${a.filename || "file"}>" -H "Content-Type: <mime type>" "${url}"`, limit: "95 MB per photo or document, 25 MB per video" };
     }
     case "attach_media_url": return svc.attachMediaUrl(env, String(a.dive_ref), a.url, a);
     case "update_media": return svc.updateMedia(env, Number(a.id), a);

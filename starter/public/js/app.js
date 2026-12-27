@@ -347,10 +347,11 @@ function gallery(media) {
   const papers = media.filter((m) => !pics.includes(m) && !logbook.includes(m));
   const images = media.filter((m) => m.kind === "image");
   const item = (m, small) => {
-    const cap = [m.caption, m.species ? m.species.common : ""].filter(Boolean).join(" · ");
+    const named = m.species && (m.caption || "").toLowerCase().includes(m.species.common.toLowerCase());
+    const cap = [m.caption, m.species && !named ? m.species.common : ""].filter(Boolean).join(" · ");
     const dl = m.download ? `<a class="dl" href="${esc(m.download)}" download aria-label="Download ${esc(m.caption || (m.kind === "video" ? "video" : "photo"))}" title="Download original">${icon("down")}</a>` : "";
     if (m.kind === "video") {
-      return `<figure class="shot is-video">${dl}<video controls playsinline preload="metadata"${m.thumb && m.thumb !== m.url ? ` poster="${esc(m.thumb)}"` : ""} src="${esc(m.url)}"></video>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`;
+      return `<figure class="shot is-video">${dl}<video controls playsinline preload="metadata"${m.thumb && m.thumb !== m.url ? ` poster="${esc(m.thumb)}"` : ""} src="${esc(m.url)}"></video>${cap || sourceLine(m) ? `<figcaption>${esc(cap)}${sourceLine(m)}</figcaption>` : ""}</figure>`;
     }
     if (m.kind !== "image") return `<figure class="shot is-file"><a href="${esc(m.download || m.url)}" download>${esc(m.caption || ROLE_NAMES[m.role] || "Attached file")}</a></figure>`;
     const ratio = m.width && m.height ? ` style="aspect-ratio:${Number(m.width)}/${Number(m.height)}"` : "";
@@ -366,6 +367,18 @@ function gallery(media) {
     logbook: logbook.length ? `<div class="gallery is-logbook">${logbook.map((m) => item(m, false)).join("")}</div>` : "",
     papers: papers.length ? `<div class="gallery is-papers">${papers.map((m) => item(m, true)).join("")}</div>` : "",
   };
+}
+
+const clock = (sec) => {
+  const s = Math.floor(sec), two = (n) => String(n).padStart(2, "0");
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
+};
+
+/** Where a clip sits in the full video, with a link to it. */
+function sourceLine(m) {
+  const at = m.source_start != null ? clock(m.source_start) + (m.source_end != null ? "–" + clock(m.source_end) : "") : "";
+  if (!/^https:\/\//i.test(m.source_url || "")) return at ? `<span class="clip-src">${at} in the full video</span>` : "";
+  return `<span class="clip-src">${at ? at + " in the " : ""}<a href="${esc(m.source_url)}" target="_blank" rel="noopener noreferrer">full video</a></span>`;
 }
 
 const backLink = (href, label) => `<a class="back" href="${href}">${icon("left")}${label}</a>`;
