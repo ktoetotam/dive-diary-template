@@ -95,4 +95,4 @@ Dives with refs like `sample-3` are placeholder illustrations that hide once the
 
 ---
 
-Made by [AI Realist](https://airealist.org) ([Substack](https://msukhareva.substack.com)). This is a credit for people reading this file; never add it to diary entries.
+Made by Maria Sukhareva, [AI Realist](https://airealist.org) ([Substack](https://msukhareva.substack.com), [LinkedIn](https://www.linkedin.com/in/msukhareva)). This is a credit for people reading this file; never add it to diary entries.

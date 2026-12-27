@@ -2,7 +2,7 @@
 
 A standalone, portable Agent Skill for logging, updating, and verifying dives in a private online dive diary across multiple AI coding harnesses (**OpenClaw**, **Codex**, **Claude Code**, and **Antigravity / Gemini**).
 
-By Maria Sukhareva, [AI Realist](https://airealist.org) · [Newsletter on Substack](https://msukhareva.substack.com)
+By Maria Sukhareva, [AI Realist](https://airealist.org) · [Newsletter on Substack](https://msukhareva.substack.com) · [LinkedIn](https://www.linkedin.com/in/msukhareva)
 
 ## Structure
 
@@ -51,3 +51,4 @@ This skill is made by Maria Sukhareva, who writes and teaches as AI Realist.
 
 - **Website:** [airealist.org](https://airealist.org), for AI workshops and independent AI analysis
 - **Substack:** [msukhareva.substack.com](https://msukhareva.substack.com), for articles and the newsletter
+- **LinkedIn:** [Maria Sukhareva](https://www.linkedin.com/in/msukhareva)
