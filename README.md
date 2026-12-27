@@ -2,6 +2,8 @@
 
 A standalone, portable Agent Skill for logging, updating, and verifying dives in a private online dive diary across multiple AI coding harnesses (**OpenClaw**, **Codex**, **Claude Code**, and **Antigravity / Gemini**).
 
+By Maria Sukhareva, [AI Realist](https://airealist.org) · [Newsletter on Substack](https://msukhareva.substack.com)
+
 ## Structure
 
 - [skills/dive-diary/SKILL.md](skills/dive-diary/SKILL.md) — Single canonical portable skill definition (covers both setting up a fresh diary and logging/updating dives).
@@ -42,3 +44,10 @@ Install into a specific harness (symlink by default, or pass `--copy`):
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## About AI Realist
+
+This skill is made by Maria Sukhareva, who writes and teaches as AI Realist.
+
+- **Website:** [airealist.org](https://airealist.org), for AI workshops and independent AI analysis
+- **Substack:** [msukhareva.substack.com](https://msukhareva.substack.com), for articles and the newsletter

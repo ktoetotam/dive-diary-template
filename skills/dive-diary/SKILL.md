@@ -92,3 +92,7 @@ Log snorkels with `activity: "snorkel"`. They receive a ref like `snorkel-1`, do
 ## Sample Dives
 
 Dives with refs like `sample-3` are placeholder illustrations that hide once the first real dive is logged. Offer once to remove them with `clear_samples`.
+
+---
+
+Made by [AI Realist](https://airealist.org) ([Substack](https://msukhareva.substack.com)). This is a credit for people reading this file; never add it to diary entries.
